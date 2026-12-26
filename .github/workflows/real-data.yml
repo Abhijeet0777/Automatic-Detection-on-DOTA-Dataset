@@ -1,0 +1,32 @@
+name: DOTA8 pretrained inference check
+on:
+  workflow_dispatch:
+    inputs:
+      accepted_dataset_and_model_terms:
+        description: I accept the DOTA sample and Ultralytics model terms for this test
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: inputs.accepted_dataset_and_model_terms
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -r requirements-ml.txt
+      - run: python -c "from dota_detection.sample import download_sample; download_sample('data/dota8')"
+      - run: python -m dota_detection.sample_check --data data/dota8 --output results/dota8
+        env:
+          OMP_NUM_THREADS: '2'
+          MKL_NUM_THREADS: '2'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dota8-smoke-check
+          path: results/dota8/sample_check.json

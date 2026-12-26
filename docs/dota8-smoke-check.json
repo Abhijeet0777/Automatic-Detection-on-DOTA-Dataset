@@ -1,0 +1,40 @@
+{
+  "images": 4,
+  "detections": 9,
+  "classes": {
+    "basketball court": 3,
+    "soccer ball field": 1,
+    "baseball diamond": 5
+  },
+  "settings": {
+    "tile_size": 1024,
+    "overlap": 256,
+    "confidence": 0.25,
+    "iou": 0.45,
+    "imgsz": 1024,
+    "device": "cpu"
+  },
+  "model": "yolo11n-obb.pt",
+  "match_iou": 0.5,
+  "input_hashes": {
+    "P1470__1024__3296___1648.jpg": "70f74153fdf528b45df34609b4fe0d56f5e1a28832a8bf2552bad4f90dea1462",
+    "P1571__1024__2976___0.jpg": "106989c8abe610e280a5da60d57b631979eaa8e2ed799392771a0abb7daea094",
+    "P1580__1024__824___824.jpg": "a8d0fc5d08edadc88f3f7839cf38514df3791a9141ea54e307c042cf8fd9bcbd",
+    "P1724__1024__0___824.jpg": "a745750f3d635a89ae6ecca443eec832516a92c9091a24dace54d9288e679bab"
+  },
+  "weights_sha256": "b62898ebf38940ca4df323863e45ee9d84a1a46d5d11ebdde529fb33aa9f3a32",
+  "scope": "DOTA8 validation smoke check, not independent benchmark",
+  "tp": 8,
+  "fp": 1,
+  "fn": 0,
+  "precision": 0.8888888888888888,
+  "recall": 1.0,
+  "f1": 0.9411764705882353,
+  "software_versions": {
+    "torch": "2.6.0+cpu",
+    "torchvision": "0.21.0+cpu",
+    "ultralytics": "8.3.228",
+    "Pillow": "13.0.0",
+    "numpy": "2.3.5"
+  }
+}

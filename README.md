@@ -1,40 +1,59 @@
-# Automatic Object Detection on the DOTA Dataset
+# AeroSight — Aerial Object Inspection with DOTA and YOLO-OBB
 
-A fresh, reproducible computer-vision project for **oriented bounding-box (OBB)** detection in aerial imagery. It validates and converts DOTA v1.0 labels, prepares independent train/validation splits, supports optional conservative tiling, fine-tunes trusted YOLO-OBB weights, evaluates actual trained models, and visualizes annotation or inference results.
+AeroSight is a working computer-vision inspection application for aerial images. It helps analysts review object inventories in aerial survey imagery, such as sports facilities, ships, vehicles and infrastructure. Rotated boxes represent object orientation better than ordinary bounding rectangles.
 
-The repository includes an offline synthetic scene generator and annotation viewer. **No trained checkpoint, real DOTA dataset or real-world mAP result is bundled.** The synthetic scenes test geometry and data preparation; they are not substitutes for model training.
-
-## Features
-
-- Strict DOTA quadrilateral parsing with the official DOTA v1.0 15-class mapping.
-- YOLO-OBB normalization with four perimeter-ordered corners, not horizontal bounding rectangles.
-- Original train/validation separation; exact image-byte duplicate checking across and within splits. A preparation manifest reports counts, skipped partial tiles, uncovered objects and source hashes.
-- Local YOLO-OBB training and validation; tiled model inference with coordinate projection and per-class polygon-IoU duplicate suppression.
-- Streamlit annotation/inference viewer, annotated PNG and JSON downloads, CLI and automated regression tests.
-
-## Quick start
-
-Use Python 3.11 or 3.12. On your Mac or Linux computer:
-
+## Run the real application
+Use Python 3.11 or 3.12:
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate    # Windows: .venv\Scripts\activate
-python -m pip install -r requirements.txt
-python -m streamlit run app.py
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-ml.txt
+python -m streamlit run app.py --server.port 8502
 ```
+Open localhost:8502. Choose **Automatic detection** (default). Review the [DOTA8 sample dataset and attribution](https://docs.ultralytics.com/datasets/obb/dota8/), accept the terms and download the real sample. Allow the official model download, then click **Run automatic detection**. The default model is DOTA-pretrained YOLO11n-OBB, not a synthetic demo or newly trained model. CPU mode is the default; Apple GPU is experimental. Alternatively upload up to eight aerial photographs. No API key is needed.
 
-The default synthetic annotation demo works without pretrained weights. Select **Inspect your DOTA image** to upload an aerial image and its matching raw DOTA label file. It shows ground truth, not inferred objects.
+The application renders before/after images, class counts, inference duration, per-object confidence and pixel-center coordinates. Filter object classes and export a ZIP containing annotated PNGs, CSV and JSON with original-image rotated corners, source hashes, model and processing settings. Coordinates are pixels, not geographic coordinates. Annotation review and synthetic test are secondary tools.
 
-## Smoke-test the pipeline
+## Actual pretrained inference results
+The [measured DOTA8 smoke check](docs/dota8-smoke-check.json) used four official validation tiles, the official YOLO11n-OBB checkpoint, CPU, confidence 0.25, rotated NMS 0.45, image size 1024 and one-to-one class matching at rotated polygon IoU >=0.50.
 
+| Measure | Observed |
+|---|---:|
+| Real validation tiles | 4 |
+| Predicted objects | 9 |
+| Matched detections | 8 |
+| Unmatched predictions | 1 |
+| Missed annotations | 0 |
+| Precision | 88.9% |
+| Recall | 100% |
+| F1 | 0.941 |
+
+The tiny sample is intended only for pipeline sanity testing; the pretrained model was trained on DOTA and overlap cannot be ruled out. These values are not a full DOTA benchmark, mAP result, or evidence of independent generalization. One official label extends beyond a tile boundary; the matching code preserves the original oriented box instead of clipping its corners. The source dataset and pretrained weights are not redistributed.
+
+Reproduce from local sample data downloaded through the UI:
 ```bash
-python -m dota_detection demo --out data/synthetic
-python -m dota_detection prepare --train data/synthetic/train \
-  --val data/synthetic/val --out data/prepared_synthetic
+python -m dota_detection.sample_check --data data/dota8 --output results/dota8
 python -m unittest discover -s tests -v
 ```
 
-The generator creates distinct synthetic images for both splits, with known oriented corners. Preparation writes normalized YOLO labels, images, `data.yaml` and `manifest.json`. This exercise is independent of YOLO/PyTorch and can be run on a CPU.
+## Technical design
+```
+Aerial images → validation → overlapping tiles → YOLO-OBB inference
+                                                    ↓
+                   original-image coordinates ← oriented quadrilaterals
+                                                    ↓
+                         classwise rotated IoU suppression → reports
+```
+- DOTA v1.0 class mapping and strict quadrilateral parsing.
+- Batch inference with overlapping tiles to retain small objects, map coordinates back to the original image, and merge duplicate predictions.
+- Confidence-ranked one-to-one polygon IoU matching, class-level visual inventory and structured reports.
+- Strict independent train/validation preparation, normalized oriented labels, duplicate-byte checking, tiling manifest and real training CLI.
+
+### Synthetic conversion check (no model)
+```bash
+python -m dota_detection demo --out data/synthetic
+python -m dota_detection prepare --train data/synthetic/train --val data/synthetic/val --out data/prepared_synthetic
+```
 
 ## Prepare the real DOTA v1.0 dataset
 
@@ -107,7 +126,7 @@ For the interactive model interface:
 DOTA_WEIGHTS="$PWD/runs/dota_obb/weights/best.pt" python -m streamlit run app.py
 ```
 
-Choose **Run trained model**, upload an authorized image and set confidence and tiling parameters. The app only accepts configured local model weights and does not accept arbitrary weight uploads.
+Choose **Automatic detection → Upload aerial images**, upload an authorized image and set confidence and tiling parameters. The app only accepts configured local model weights and does not accept arbitrary weight uploads.
 
 ## Repository layout
 
@@ -120,7 +139,7 @@ tests/              unit, synthetic integration and optional UI smoke tests
 
 ## Limitations and attribution
 
-- No numerical detector accuracy is claimed without training and evaluation on an actual dataset. The tests exercise data conversion and algorithmic geometry, not neural-network quality.
+- No full DOTA accuracy or custom trained-model result is claimed. The four-image real smoke test is not an independent benchmark, and regression tests primarily exercise data conversion and algorithmic geometry.
 - Input is DOTA **v1.0**; other versions have different classes. Use the prepared data path in `data.yaml` and regenerate after moving the dataset. The converter limits individual images to 100 megapixels for resource safety.
 - This is an educational aerial-imagery object-detection demo, not a production monitoring, identification or decision system.
 - DOTA: Xia et al., *DOTA: A Large-Scale Dataset for Object Detection in Aerial Images*, CVPR 2018. See [the official project](https://captain-whu.github.io/DOTA/) for downloads and citation information.
