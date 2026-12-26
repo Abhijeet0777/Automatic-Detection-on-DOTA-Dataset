@@ -8,9 +8,9 @@ Use Python 3.11 or 3.12:
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-ml.txt
-python -m streamlit run app.py --server.port 8502
+python web_server.py
 ```
-Open localhost:8502. Choose **Automatic detection** (default). Review the [DOTA8 sample dataset and attribution](https://docs.ultralytics.com/datasets/obb/dota8/), accept the terms and download the real sample. Allow the official model download, then click **Run automatic detection**. The default model is DOTA-pretrained YOLO11n-OBB, not a synthetic demo or newly trained model. CPU mode is the default; Apple GPU is experimental. Alternatively upload up to eight aerial photographs. No API key is needed.
+Open localhost:8602. Choose the **DOTA8 sample** in the Inspection workspace (default). Review the [DOTA8 sample dataset and attribution](https://docs.ultralytics.com/datasets/obb/dota8/), accept the terms and download the real sample. Allow the official model download, then click **Run automatic detection**. The default model is DOTA-pretrained YOLO11n-OBB, not a synthetic demo or newly trained model. CPU mode is the default; Apple GPU is experimental. Alternatively upload up to eight aerial photographs. No API key is needed.
 
 The application renders before/after images, class counts, inference duration, per-object confidence and pixel-center coordinates. Filter object classes and export a ZIP containing annotated PNGs, CSV and JSON with original-image rotated corners, source hashes, model and processing settings. Coordinates are pixels, not geographic coordinates. Annotation review and synthetic test are secondary tools.
 
@@ -148,3 +148,11 @@ tests/              unit, synthetic integration and optional UI smoke tests
 ## Interview walkthrough
 
 Be ready to explain why oriented boxes suit rotated aerial objects, how DOTA pixel coordinates become normalized YOLO OBB labels, why images are split before tiling, how overlapping tiles are mapped back to the original image, how rotated IoU and NMS differ from axis-aligned alternatives, and why validation on a synthetic image does not establish real model accuracy.
+
+## Custom inspection workbench (recommended)
+For the new web interface, install the ML dependencies and launch:
+```bash
+python -m pip install -r requirements-ml.txt
+python web_server.py
+```
+Open **http://127.0.0.1:8602**. Use the real DOTA8 sample or upload imagery, allow the official weight download, and run automatic detection. The responsive custom dashboard offers an interactive canvas with numbered rotated detections, original/overlay toggling, zoom, batch thumbnails, class filtering, confidence and pixel coordinates, searchable inventory, validation evidence and ZIP export. The FastAPI API schema is available at /docs. The local server binds to loopback and retains only the most recent batch in memory. Do not expose it as a public internet service without authentication and additional resource isolation. The older Streamlit interface remains available for ground-truth annotation review and pipeline tests.
