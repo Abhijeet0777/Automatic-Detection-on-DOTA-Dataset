@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.DS_Store
+.streamlit/secrets.toml
+data/
+runs/
+results/
+*.pt
+*.onnx
+*.engine
+*.ckpt
