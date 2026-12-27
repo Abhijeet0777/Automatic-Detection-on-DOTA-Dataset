@@ -1,0 +1,20 @@
+AeroSight v4 - aerial object detection and land-cover mapping
+
+Extract the ZIP into a separate AeroSight-V4 folder on the Desktop.
+Run: bash ~/Desktop/AeroSight-V4/Run-DOTA.command
+Open http://127.0.0.1:8603 and refresh with Command+Shift+R.
+
+1. Keep Urban traffic (DOTA128) selected, accept dataset terms, and download examples.
+2. Keep Objects + land cover selected. Allow pretrained model downloads.
+3. Keep 640 px and CPU for a first run, then click Run automatic detection.
+4. Toggle Boxes and Land cover independently, select an image, review the coverage and objects.
+5. Upload your own sharp aerial images, or choose DOTA8 mixed or validation tiles.
+6. Export the report for annotated PNGs, object CSV, raw class masks and JSON.
+
+First run downloads the 32 MB DOTA128 sample archive and roughly 110 MB land-cover
+checkpoint (in addition to YOLO weights if missing). Internet is required for these
+downloads. Models run locally. Roads/buildings are predicted regions, not verified
+maps. Specific roof types, every car and every road pixel cannot be guaranteed.
+This standalone folder leaves the old project and its data untouched.
+
+Python 3.11 or 3.12 is supported. Full dependency installation can take minutes.

@@ -2,3 +2,6 @@
 torch==2.6.0
 torchvision==0.21.0
 ultralytics==8.3.228
+
+transformers==4.51.3
+huggingface-hub>=0.30,<1

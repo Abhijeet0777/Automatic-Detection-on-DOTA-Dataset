@@ -11,6 +11,7 @@ from collections import Counter
 from PIL import Image
 from .predict import Prediction, predict_image, draw_annotations, prediction_json
 from .geometry import polygon_iou
+from .landcover import coverage, composite, LABELS
 
 @dataclass
 class Scene:
@@ -19,6 +20,8 @@ class Scene:
     original: Image.Image
     predictions: list[Prediction]
     elapsed: float
+    landcover: Image.Image | None = None
+    landcover_elapsed: float = 0.0
 
 def open_image(data: bytes):
     with Image.open(io.BytesIO(data)) as img:
@@ -68,7 +71,8 @@ def make_archive(scenes,settings,model_label,summary=None,classes=None):
         for i,scene in enumerate(scenes,1):
             preds=[p for p in scene.predictions if classes is None or p.name in classes]
             stem=f"scene_{i:03d}"
-            annotated=draw_annotations(scene.original,preds)
+            base=composite(scene.original,scene.landcover) if scene.landcover is not None else scene.original
+            annotated=draw_annotations(base,preds)
             png=io.BytesIO(); annotated.save(png,format="PNG")
             z.writestr(stem+".png",png.getvalue())
             counts=Counter(p.name for p in preds)
@@ -76,6 +80,15 @@ def make_archive(scenes,settings,model_label,summary=None,classes=None):
                             "width_px":scene.original.width,"height_px":scene.original.height,
                             "inference_seconds":round(scene.elapsed,3),"counts":dict(counts),
                             "predictions":prediction_json(preds)})
+            if scene.landcover is not None:
+                mask_io=io.BytesIO()
+                scene.landcover.save(mask_io, format="PNG")
+                z.writestr(stem+"_landcover_ids.png",mask_io.getvalue())
+                entries[-1]["landcover"]={"mask":stem+"_landcover_ids.png",
+                    "model":"SegFormer-B2 · LoveDA", "coverage":coverage(scene.landcover),
+                    "seconds":round(scene.landcover_elapsed,3),
+                    "labels":{"0":"ignored / below threshold","1":"background",
+                              **{str(i):v[0] for i,v in LABELS.items()}}}
             for p in preds:
                 writer.writerow([safe_cell(scene.name),safe_cell(p.name),f"{p.confidence:.5f}",
                                  sum(x for x,y in p.corners)/4,sum(y for x,y in p.corners)/4,

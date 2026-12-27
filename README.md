@@ -1,3 +1,31 @@
+## AeroSight v4: combined aerial object detection and land-cover mapping
+
+DOTA v1 object classes do not include generic houses, buildings or roads. Choose
+**Objects + land cover** (default) for both YOLO11n-OBB boxes and SegFormer-B2 masks,
+or **DOTA objects only** to keep the original detector. SegFormer-B2 is a
+third-party pretrained semantic segmentation checkpoint fine-tuned on LoveDA
+([model and class config](https://huggingface.co/wu-pr-gw/segformer-b2-finetuned-with-LoveDA),
+pinned revision 5c74556c08bebb5f45f50b6f78f61a62c5d220c7;
+[LoveDA dataset](https://github.com/Junjue-Wang/LoveDA)). The additional checkpoint
+downloads on first combined run (about 110 MB) with consent; it is not redistributed.
+All inference runs locally. Use CPU first.
+
+- Colored masks identify predicted building/roof areas (including houses), roads,
+  water, forest, agriculture and barren land; background and uncertain pixels stay
+  transparent. Building masks cannot distinguish residential from commercial
+  buildings or count individual houses. Pixel-area coverage is separate from object counts.
+- Segmentation uses overlapping 1024 px context patches resized to the checkpoint’s 512 px input,
+  center-owned stitching and a 0.55 maximum softmax probability threshold.
+  Small vehicle detection can benefit from 640 or 320 px detection tiles.
+- The two viewer toggles independently show DOTA oriented boxes and land-cover masks.
+  Export includes full-color annotated imagery, raw class-ID PNG masks and class
+  coverage in JSON. Mask IDs are documented in report.json.
+- The default Urban traffic option downloads three car-rich examples from [official DOTA128](https://docs.ultralytics.com/datasets/obb/dota128/). These are demonstration tiles, not held-out evaluation. The mixed DOTA8 examples include a validation urban tile plus two training tiles (port and airport). Select Validation tiles to compute the original DOTA object validation summary. The DOTA8 validation sample mostly contains sports facilities. Upload sharper
+  aerial imagery for dense urban, vehicle and road analysis; tiny, blurred or
+  occluded objects and unseen regions can be missed. The segmentation model's
+  land-cover accuracy is not measured by the old DOTA8 object-detection metrics.
+  No custom training or universal object detection is claimed.
+
 # AeroSight — Aerial Object Inspection with DOTA and YOLO-OBB
 
 AeroSight is a working computer-vision inspection application for aerial images. It helps analysts review object inventories in aerial survey imagery, such as sports facilities, ships, vehicles and infrastructure. Rotated boxes represent object orientation better than ordinary bounding rectangles.
@@ -10,7 +38,7 @@ source .venv/bin/activate
 python -m pip install -r requirements-ml.txt
 python web_server.py
 ```
-Open localhost:8602. Choose the **DOTA8 sample** in the Inspection workspace (default). Review the [DOTA8 sample dataset and attribution](https://docs.ultralytics.com/datasets/obb/dota8/), accept the terms and download the real sample. Allow the official model download, then click **Run automatic detection**. The default model is DOTA-pretrained YOLO11n-OBB, not a synthetic demo or newly trained model. CPU mode is the default; Apple GPU is experimental. Alternatively upload up to eight aerial photographs. No API key is needed.
+Open localhost:8603. Choose the **DOTA8 sample** in the Inspection workspace (default). Review the [DOTA8 sample dataset and attribution](https://docs.ultralytics.com/datasets/obb/dota8/), accept the terms and download the real sample. Allow the official model download, then click **Run automatic detection**. The default model is DOTA-pretrained YOLO11n-OBB, not a synthetic demo or newly trained model. CPU mode is the default; Apple GPU is experimental. Alternatively upload up to eight aerial photographs. No API key is needed.
 
 The application renders before/after images, class counts, inference duration, per-object confidence and pixel-center coordinates. Filter object classes and export a ZIP containing annotated PNGs, CSV and JSON with original-image rotated corners, source hashes, model and processing settings. Coordinates are pixels, not geographic coordinates. Annotation review and synthetic test are secondary tools.
 
@@ -155,4 +183,4 @@ For the new web interface, install the ML dependencies and launch:
 python -m pip install -r requirements-ml.txt
 python web_server.py
 ```
-Open **http://127.0.0.1:8602**. Use the real DOTA8 sample or upload imagery, allow the official weight download, and run automatic detection. The responsive custom dashboard offers an interactive canvas with numbered rotated detections, original/overlay toggling, zoom, batch thumbnails, class filtering, confidence and pixel coordinates, searchable inventory, validation evidence and ZIP export. The FastAPI API schema is available at /docs. The local server binds to loopback and retains only the most recent batch in memory. Do not expose it as a public internet service without authentication and additional resource isolation. The older Streamlit interface remains available for ground-truth annotation review and pipeline tests.
+Open **http://127.0.0.1:8603**. Use the real DOTA8 sample or upload imagery, allow the official weight download, and run automatic detection. The responsive custom dashboard offers an interactive canvas with numbered rotated detections, original/overlay toggling, zoom, batch thumbnails, class filtering, confidence and pixel coordinates, searchable inventory, validation evidence and ZIP export. The FastAPI API schema is available at /docs. The local server binds to loopback and retains only the most recent batch in memory. Do not expose it as a public internet service without authentication and additional resource isolation. The older Streamlit interface remains available for ground-truth annotation review and pipeline tests.

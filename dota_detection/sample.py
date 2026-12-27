@@ -64,3 +64,39 @@ def sample_truth(path,width,height):
         corners=order_quad([(nums[i]*width,nums[i+1]*height) for i in range(0,8,2)])
         result.append(Prediction(cid,CLASSES[cid].replace("-", " "),1.,corners))
     return result
+
+TRAFFIC_URL = "https://github.com/ultralytics/assets/releases/download/v0.0.0/dota128.zip"
+TRAFFIC_NAMES = (
+    "P0087__682__1396___0.jpg",      # urban rooftops and roadside cars
+    "P2632__682__0___396.jpg",       # buildings, streets, parking
+    "P1393__1024__3668___5240.jpg",  # dense parking area
+)
+
+
+def traffic_images(directory):
+    root=Path(directory)
+    return [root/name for name in TRAFFIC_NAMES if (root/name).is_file()]
+
+
+def download_traffic(directory):
+    """Download the official subset; retain only three documented demo images."""
+    directory=Path(directory)
+    directory.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=directory.parent) as tmp:
+        archive_path=Path(tmp)/"dota128.zip"
+        with urlopen(TRAFFIC_URL,timeout=120) as response, archive_path.open("wb") as out:
+            total=0
+            while chunk:=response.read(1024*1024):
+                total+=len(chunk)
+                if total>70_000_000: raise ValueError("Unexpected DOTA128 download size")
+                out.write(chunk)
+        with zipfile.ZipFile(archive_path) as archive:
+            directory.mkdir(parents=True,exist_ok=True)
+            for name in TRAFFIC_NAMES:
+                member=archive.getinfo("dota128/images/train/"+name)
+                if member.file_size>30_000_000: raise ValueError("Unexpected sample image size")
+                dest=directory/name
+                with archive.open(member) as src, dest.with_suffix(".part").open("wb") as out:
+                    shutil.copyfileobj(src,out)
+                dest.with_suffix(".part").replace(dest)
+    return traffic_images(directory)

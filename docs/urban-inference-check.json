@@ -1,0 +1,12 @@
+{
+  "purpose": "Real-image integration smoke check, not a model accuracy study",
+  "models": {
+    "object_detection": "YOLO11n-OBB DOTA pretrained",
+    "land_cover": "wu-pr-gw/segformer-b2-finetuned-with-LoveDA",
+    "revision": "5c74556c08bebb5f45f50b6f78f61a62c5d220c7"
+  },
+  "settings": {"detection_tile_pixels": 640, "detection_confidence": 0.25, "detection_iou": 0.45, "land_cover_context_pixels": 1024, "land_cover_input_pixels": 512, "land_cover_confidence": 0.55, "device": "CPU"},
+  "traffic_demo": {"dataset":"DOTA128","image":"P0087__682__1396___0.jpg","predicted_objects":{"small vehicle":28,"swimming pool":1},"predicted_pixel_coverage_percent":{"building":10.823,"road":12.544,"barren":2.403,"water":0.0,"forest":0.0,"agriculture":0.0}},
+  "urban_dota8_demo": {"image":"P1470__1024__3296___1648.jpg","predicted_objects":{"basketball court":3,"soccer ball field":1},"predicted_pixel_coverage_percent":{"building":15.439,"road":1.288,"forest":9.498},"api_mask_status":200,"api_export_status":200},
+  "limitation": "Coverage is predicted pixels, not ground truth. Some boxes may be duplicates or false detections, and objects and land-cover classes may be missed. Traffic demo is from a sample training subset and is not independent validation."
+}
