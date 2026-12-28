@@ -1,7 +1,7 @@
 AeroSight v4 - aerial object detection and land-cover mapping
 
-Extract the ZIP into a separate AeroSight-V4 folder on the Desktop.
-Run: bash ~/Desktop/AeroSight-V4/Run-DOTA.command
+From the cloned repository or extracted project folder:
+Run: bash Run-DOTA.command
 Open http://127.0.0.1:8603 and refresh with Command+Shift+R.
 
 1. Keep Urban traffic (DOTA128) selected, accept dataset terms, and download examples.

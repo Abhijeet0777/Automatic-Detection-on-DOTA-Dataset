@@ -3,7 +3,7 @@ set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 echo "AeroSight v4.0 - Objects + land cover"
 if ! grep -q 'v4.0' web/index.html; then
-  echo "Incorrect project version. Extract AeroSight-V4.zip again."
+  echo "Incorrect project version. Pull the latest main branch or extract the current release."
   exit 1
 fi
 if [[ ! -x .venv/bin/python ]]; then
